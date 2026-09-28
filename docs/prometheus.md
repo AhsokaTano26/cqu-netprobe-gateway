@@ -202,85 +202,64 @@ sum(rate(cqu_netprobe_gateway_push_rejected_total{reason="config_stale"}[10m])) 
 
 ## 5. 告警规则
 
-存成 `rules/cqu-netprobe.yml`，在 `prometheus.yml` 里 `rule_files:` 引入。
+规则在 **`rules/cqu-netprobe.yml`**，18 条，可直接被 Prometheus 加载：
 
 ```yaml
-groups:
-  - name: cqu-netprobe
-    rules:
-      # 整个 Gateway 没了。指标也一起没了，所以这条在最外层。
-      - alert: NetProbeGatewayDown
-        expr: up{job="cqu-netprobe"} == 0
-        for: 2m
-        labels: { severity: critical }
-        annotations:
-          summary: "Gateway 抓取失败"
-          description: "Prometheus 已经 2 分钟抓不到 {{ $labels.instance }} 的 /metrics。"
+# prometheus.yml
+rule_files:
+  - rules/cqu-netprobe.yml
 
-      # 单个探针离线。30 秒就翻 0，用 for 压一下抖动。
-      - alert: NetProbeProbeOffline
-        expr: campus_probe_online == 0
-        for: 2m
-        labels: { severity: warning }
-        annotations:
-          summary: "探针 {{ $labels.probe_id }} 离线"
-          description: "{{ $labels.campus }} / {{ $labels.building }}（{{ $labels.network_type }}）超过 2 分钟没有成功上报。"
-
-      # 一个校区过半探针离线 —— 大概率是出口或汇聚的问题，不是单机
-      - alert: NetProbeCampusMostlyOffline
-        expr: |
-          sum by (campus) (campus_probe_online)
-            / count by (campus) (campus_probe_online) < 0.5
-        for: 5m
-        labels: { severity: critical }
-        annotations:
-          summary: "校区 {{ $labels.campus }} 过半探针离线"
-
-      # 持续高丢包
-      - alert: NetProbeHighPacketLoss
-        expr: avg_over_time(campus_probe_icmp_loss_ratio[10m]) > 0.3
-        for: 10m
-        labels: { severity: warning }
-        annotations:
-          summary: "{{ $labels.probe_id }} → {{ $labels.target }} 持续丢包"
-          description: "10 分钟平均丢包率 {{ $value | humanizePercentage }}。"
-
-      # 探针在测没注册的目标，或用了不允许的测量类型
-      - alert: NetProbePushRejected
-        expr: sum by (reason) (rate(cqu_netprobe_gateway_push_rejected_total[10m])) > 0.05
-        for: 10m
-        labels: { severity: warning }
-        annotations:
-          summary: "上报被拒：{{ $labels.reason }}"
-          description: "持续 10 分钟有上报被拒。invalid_target 通常是探针在测未注册的目标。"
-
-      # 管理员改了测量参数，但探针一直没去重新拉取
-      - alert: NetProbeStaleConfigNotRefetched
-        expr: sum(rate(cqu_netprobe_gateway_push_rejected_total{reason="config_stale"}[10m])) > 0
-        for: 10m
-        labels: { severity: warning }
-        annotations:
-          summary: "探针没有重新拉取测量配置"
-          description: "config_stale 持续了 10 分钟。探针应在收到该响应后立刻重新拉取 /api/v1/targets；若持续出现，说明探针没有实现这个逻辑。变更刚发生时短暂出现是正常的。"
-
-      # 有人在猜 Token
-      - alert: NetProbeTokenGuessing
-        expr: sum(rate(cqu_netprobe_gateway_auth_failed_total{reason="invalid_token"}[5m])) > 0.5
-        for: 5m
-        labels: { severity: warning }
-        annotations:
-          summary: "大量无效 Token 尝试"
-          description: "5 分钟内平均每秒 {{ $value }} 次认证失败。"
-
-      # 采集本身在失败 —— 这段时间的图是空的，不代表探针掉了
-      - alert: NetProbeCollectFailing
-        expr: increase(cqu_netprobe_gateway_collect_errors_total[5m]) > 0
-        for: 0m
-        labels: { severity: critical }
-        annotations:
-          summary: "Gateway 采集失败"
-          description: "读不到探针表，最近几次抓取是空的。先看 Gateway 日志里的数据库错误。"
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["localhost:9093"]   # 与 Prometheus 同机时的默认端口
 ```
+
+| 分组 | 告警 | 级别 |
+|---|---|---|
+| **Gateway 自身** | `NetProbeGatewayDown` 抓取不到 /metrics | critical |
+| | `NetProbeCollectFailing` 采集读不到数据库 | critical |
+| | `NetProbeNoPushesAccepted` 十分钟没有任何上报被接受 | critical |
+| | `NetProbeGatewayServerErrors` 持续返回 5xx | warning |
+| | `NetProbePushRejected` 上报被拒（按 reason 分组） | warning |
+| | `NetProbeStaleConfigNotRefetched` 探针收到 409 后没去重新拉取 | warning |
+| | `NetProbeTokenGuessing` 大量无效 Token 尝试 | warning |
+| **探针存活** | `NetProbeProbeOffline` 单个探针离线 | warning |
+| | `NetProbeProbeFlapping` 反复上下线（不是坏，是不稳） | warning |
+| | `NetProbeCampusMostlyOffline` 校区过半离线 | critical |
+| | `NetProbeBuildingGroupOffline` 楼栋群整体离线（≥3 台） | critical |
+| **测量质量** | `NetProbeICMPTotalLoss` 探针在线但 100% 丢包 | critical |
+| | `NetProbeHighPacketLoss` 持续丢包 >30% | warning |
+| | `NetProbeHighRTT` 延迟高 | warning |
+| | `NetProbeHighJitter` 抖动大 | warning |
+| | `NetProbeDNSFailing` DNS 解析失败 | warning |
+| | `NetProbeHTTPUnreachable` HTTP 完全无响应 | warning |
+| | `NetProbeHTTPErrorStatus` HTTP 返回 4xx/5xx | warning |
+
+### 5.1 哪些告警会落到楼栋
+
+上表里有 **9 条带 `building` Label**，会落到 Alertmanager 里对应的楼栋 receiver：
+`NetProbeProbeOffline`、`NetProbeProbeFlapping`、以及全部 7 条测量质量告警。剩下 9 条是聚合表达式，不带 `building`，落到 `kuma-gateway`。
+
+### 5.2 两条容易写错的地方
+
+写规则时依赖的两条语义都在 §3：探针离线时**测量值全部消失**（所以测量类规则会自己
+恢复，不需要额外判断数据是否新鲜）；探针在线但目标不通时 `success 0` / `loss_ratio 1`
+**仍然会出现**——这正是 `NetProbeICMPTotalLoss` 必须与 `NetProbeProbeOffline` 分开的
+原因：一个说「探针没了」，一个说「探针好好的，是它到目标的这条路断了」。
+
+### 5.3 规则自带测试
+
+```bash
+promtool check rules rules/cqu-netprobe.yml          # 语法
+promtool test rules  rules/cqu-netprobe_test.yml     # 语义
+```
+
+语法检查救不了语义：指标名写错、`unless` 两边搞反、聚合条件写漏，都能通过
+`check rules`。测试文件覆盖的正是这些——`unless`、`and`、带 count 门槛的聚合，
+以及**注释模板的渲染结果**（模板里引用错变量会在这里被抓住，而不是等告警发出去）。
+
+
 
 ---
 

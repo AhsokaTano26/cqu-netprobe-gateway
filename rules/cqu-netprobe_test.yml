@@ -1,0 +1,162 @@
+# cqu-netprobe.yml 的单元测试。
+#
+#   promtool test rules rules/cqu-netprobe_test.yml
+#
+# promtool 能校验语法，校验不了语义：指标名写错、聚合条件写漏、标签对不上，
+# 都会安静地通过 check rules。这个文件钉住的是**行为**。
+#
+# exp_annotations 是必填的：promtool 会逐字比对注释，所以模板里引用错变量
+# （比如 `and` 表达式里用 $value 取到的是左侧的值）会在这里被抓住，而不是
+# 等告警发出去才发现。
+
+rule_files:
+  - cqu-netprobe.yml
+
+evaluation_interval: 1m
+
+tests:
+  # ── 真值表：sum(...) == 0 在各种探针组合下的结果 ──────────────────
+
+  - interval: 1m
+    name: "[0] 单探针楼栋离线 -> 报"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="hx",building_group="jy",building="jy01",network_type="wired"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              campus: hx
+              building_group: jy
+              building: jy01
+            exp_annotations:
+              summary: "jy01 楼栋网络离线"
+              description: "hx / jy / jy01 的所有探针均已离线超过 2 分钟。"
+
+  - interval: 1m
+    name: "[0,0,0] 三台全离线 -> 报"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '0x10'
+      - series: 'campus_probe_online{probe_id="p2",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '0x10'
+      - series: 'campus_probe_online{probe_id="p3",campus="hx",building_group="sy",building="sy01",network_type="wireless"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              campus: hx
+              building_group: sy
+              building: sy01
+            exp_annotations:
+              summary: "sy01 楼栋网络离线"
+              description: "hx / sy / sy01 的所有探针均已离线超过 2 分钟。"
+
+  - interval: 1m
+    name: "[1,0] 还有一台在线 -> 不报"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '1x10'
+      - series: 'campus_probe_online{probe_id="p2",campus="hx",building_group="sy",building="sy01",network_type="wireless"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts: []
+
+  - interval: 1m
+    name: "[0,1,0] 中间那台在线 -> 不报"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '0x10'
+      - series: 'campus_probe_online{probe_id="p2",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '1x10'
+      - series: 'campus_probe_online{probe_id="p3",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts: []
+
+  # ── 「没有探针就不报」──────────────────────────────────────────────
+  #
+  # sum by (...) 在一个 series 都没有时产出**空**，不是 0，所以「没有探针」
+  # 天然不满足 == 0。这条性质是 PromQL 免费给的，但很容易被后来的改动破坏
+  # （比如有人加上 `or vector(0)`），所以钉住它。
+  #
+  # 下面这个用例只给别的楼栋造了 series，被测楼栋 sy01 一条都没有。
+
+  - interval: 1m
+    name: "该楼栋没有任何探针 -> 不报"
+    input_series:
+      - series: 'campus_probe_online{probe_id="other",campus="hx",building_group="my",building="my01",network_type="wired"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts: []
+
+  # 「楼栋的探针全被禁用 -> 不报」这条**测不到**：禁用是 collector 的行为
+  # （internal/metrics/collector.go 里对 !p.Enabled 直接 continue，一条 series
+  # 都不输出），而 promtool 只在 PromQL 层面跑，看不到 collector。它在效果上
+  # 等同于上面那条「没有任何探针」，所以这里不再重复。
+  #
+  # 要验证那个行为得跑真 Prometheus，见 docs/prometheus.md §3 的表。
+
+  # ── 恢复：楼栋重新上线后告警必须消失 ──────────────────────────────
+
+  - interval: 1m
+    name: "楼栋恢复上线 -> 告警消失"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="hx",building_group="sy",building="sy01",network_type="wired"}'
+        # 前 6 分钟离线（满足 for: 2m），第 6 分钟起恢复
+        values: '0x5 1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              campus: hx
+              building_group: sy
+              building: sy01
+            exp_annotations:
+              summary: "sy01 楼栋网络离线"
+              description: "hx / sy / sy01 的所有探针均已离线超过 2 分钟。"
+      - eval_time: 10m
+        alertname: NetProbeBuildingOffline
+        exp_alerts: []
+
+  # ── 标签：这是楼栋分发的接口 ─────────────────────────────────────
+  #
+  # 外部分发靠 building 路由到那 70 个楼栋 receiver。聚合后必须仍然
+  # 带着 campus / building_group / building——少了 building 就会掉进
+  # 兜底，整个楼栋分发就失效了。同时确认 probe_id / network_type
+  # 已被聚合掉（否则 series 基数按探针走，一栋楼几台探针就会拆成几个告警）。
+
+  - interval: 1m
+    name: "输出标签必须含 building，且不含 probe_id"
+    input_series:
+      - series: 'campus_probe_online{probe_id="p1",campus="spba",building_group="a_dorm",building="a01",network_type="wired"}'
+        values: '0x10'
+      - series: 'campus_probe_online{probe_id="p2",campus="spba",building_group="a_dorm",building="a01",network_type="wireless"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NetProbeBuildingOffline
+        exp_alerts:
+          # exp_labels 是全量比对：这里没有 probe_id / network_type，
+          # 一旦哪天聚合改错、把探针标签带了出来，这条会失败。
+          - exp_labels:
+              severity: critical
+              campus: spba
+              building_group: a_dorm
+              building: a01
+            exp_annotations:
+              summary: "a01 楼栋网络离线"
+              description: "spba / a_dorm / a01 的所有探针均已离线超过 2 分钟。"

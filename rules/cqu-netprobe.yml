@@ -1,0 +1,42 @@
+groups:
+  - name: cqu-netprobe-building-status
+    rules:
+
+      # ================================================================
+      # 楼栋整体离线
+      #
+      # campus_probe_online:
+      #   1 = 探针在线
+      #   0 = 探针离线
+      #
+      # 按 building 聚合：
+      #
+      #   sum(...) == 0
+      #
+      # 表示这个楼栋当前存在的所有探针 online 均为 0。
+      #
+      # 无论楼栋有 1 台还是多台探针，都适用：
+      #
+      #   [0]       -> DOWN
+      #   [0,0]     -> DOWN
+      #   [0,0,0]   -> DOWN
+      #
+      #   [1]       -> UP
+      #   [1,0]     -> UP
+      #   [0,1,0]   -> UP
+      #
+      # 最终告警保留 campus / building_group / building，
+      # Alertmanager 根据 building 路由到对应 Kuma Push Monitor。
+      # ================================================================
+
+      - alert: NetProbeBuildingOffline
+        expr: >-
+          sum by (campus, building_group, building) (
+            campus_probe_online
+          ) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.building }} 楼栋网络离线"
+          description: "{{ $labels.campus }} / {{ $labels.building_group }} / {{ $labels.building }} 的所有探针均已离线超过 2 分钟。"
