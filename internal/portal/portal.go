@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/tano/cqu-netprobe-gateway/internal/config"
+	"github.com/tano/cqu-netprobe-gateway/internal/latest"
 	"github.com/tano/cqu-netprobe-gateway/internal/store"
 	"github.com/tano/cqu-netprobe-gateway/internal/webui"
 )
@@ -18,7 +19,11 @@ import (
 var pageFS embed.FS
 
 // portalPages are the templates this package owns.
-var portalPages = []string{"register.html", "token.html"}
+var portalPages = []string{"register.html", "token.html", "probes.html"}
+
+// defaultOnlineThreshold matches the admin UI's and the metrics collector's, so
+// the public list never disagrees with either about who is online.
+const defaultOnlineThreshold = 30 * time.Second
 
 // oneShotTTL bounds how long a freshly generated token stays displayable.
 const oneShotTTL = 60 * time.Second
@@ -30,6 +35,11 @@ type Deps struct {
 	Limiter *RegisterLimiter
 	Logger  *slog.Logger
 	Now     func() time.Time
+	// Latest and OnlineThreshold back the public probe list's online badge. The
+	// portal is not given the push API's limiter or any session state: this is
+	// read-only, and the page is anonymous.
+	Latest          *latest.Store
+	OnlineThreshold time.Duration
 }
 
 // Server serves the public, unauthenticated pages. It holds no session store and
@@ -43,6 +53,10 @@ type Server struct {
 	now       func() time.Time
 	oneShot   *oneShotStore
 	templates webui.Templates
+	latest    *latest.Store
+	// onlineThreshold is how recently a probe must have pushed to count as
+	// online. It is the same rule the admin list applies.
+	onlineThreshold time.Duration
 }
 
 // NewServer builds the portal.
@@ -77,14 +91,20 @@ func NewServer(d Deps) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	threshold := d.OnlineThreshold
+	if threshold <= 0 {
+		threshold = defaultOnlineThreshold
+	}
 	return &Server{
-		store:     d.Store,
-		cfg:       d.Config,
-		limiter:   d.Limiter,
-		logger:    logger,
-		now:       now,
-		oneShot:   newOneShotStore(oneShotTTL, now),
-		templates: tmpl,
+		store:           d.Store,
+		cfg:             d.Config,
+		limiter:         d.Limiter,
+		logger:          logger,
+		now:             now,
+		oneShot:         newOneShotStore(oneShotTTL, now),
+		templates:       tmpl,
+		latest:          d.Latest,
+		onlineThreshold: threshold,
 	}, nil
 }
 
@@ -117,6 +137,8 @@ func (s *Server) Routes() *http.ServeMux {
 	mux.Handle("GET /{$}", http.HandlerFunc(s.handleForm))
 	mux.Handle("POST /{$}", http.HandlerFunc(s.handleRegister))
 	mux.Handle("GET /token/{slot}", http.HandlerFunc(s.handleTokenShow))
+	// The public probe list. No {$} anchor: nothing else lives under /probes.
+	mux.Handle("GET /probes", http.HandlerFunc(s.handleProbeList))
 	return mux
 }
 

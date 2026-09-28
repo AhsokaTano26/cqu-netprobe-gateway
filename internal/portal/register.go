@@ -255,7 +255,17 @@ func (s *Server) renderForm(w http.ResponseWriter, status int, errMsg, campus st
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	pages := map[string]any{"campuses": campuses, "campus": campus, "empty": len(campuses) == 0}
+	// The display names an administrator configured. A failed read falls back to
+	// the defaults rather than failing the registration page: the option values
+	// below are what actually reach the database, and they do not depend on this.
+	labels, _, err := s.store.NetworkTypeLabels()
+	if err != nil {
+		s.logger.Error("failed to read network type labels", "error", err)
+		labels = store.DefaultNetworkTypeLabels()
+	}
+
+	pages := map[string]any{"campuses": campuses, "campus": campus, "empty": len(campuses) == 0,
+		"networkLabels": labels}
 	if campus != "" {
 		buildings, err := s.store.ListBuildingsByCampus(campus)
 		if err != nil {

@@ -1,0 +1,51 @@
+{{define "content"}}
+<div class="card">
+  <h1>探针</h1>
+  <p class="muted">
+    这里列出的是已经投入使用的探针——上报过至少一次的那些。
+    刚注册、还没装上的探针不会出现。
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>探针 ID</th><th>校区</th><th>楼栋群</th><th>楼栋</th><th>网络</th><th>状态</th>
+      </tr>
+    </thead>
+    <tbody>
+    {{range .Pages.probes}}
+      <tr>
+        <td><code>{{.Probe.ProbeID}}</code></td>
+        <td>{{.Probe.CampusName}}</td>
+        <td>{{.Probe.BuildingGroupName}}</td>
+        <td>{{.Probe.BuildingName}}</td>
+        <td>{{.NetworkLabel}}</td>
+        <td>
+          {{/* 在线 = 最近一次成功上报在阈值之内。离线不一定是故障：
+               也可能是管理员刚刚禁用了它。 */}}
+          {{if .Online}}<span class="badge online">在线</span>
+          {{else}}<span class="badge offline">离线</span>{{end}}
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="6" class="muted">还没有探针上报过。</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  {{template "pager" .Pages.pager}}
+
+  <form method="get" action="/probes" class="per-page">
+    <label>每页
+      <div class="select">
+        <select name="per_page" onchange="this.form.submit()">
+          {{$pp := .Pages.perPage}}
+          {{range .Pages.perPageOptions}}
+            <option value="{{.}}" {{if eq . $pp}}selected{{end}}>{{.}}</option>
+          {{end}}
+        </select>
+      </div>
+    </label>
+  </form>
+</div>
+{{end}}

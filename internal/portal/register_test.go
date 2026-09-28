@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/tano/cqu-netprobe-gateway/internal/config"
+	"github.com/tano/cqu-netprobe-gateway/internal/latest"
 	"github.com/tano/cqu-netprobe-gateway/internal/store"
 )
 
@@ -20,6 +21,7 @@ type harness struct {
 	server *Server
 	store  *store.Store
 	clock  time.Time
+	latest *latest.Store
 }
 
 func newHarness(t *testing.T) *harness {
@@ -36,11 +38,13 @@ func newHarness(t *testing.T) *harness {
 		RegisterLimit:      time.Hour,
 		RegisterLimitBurst: 3,
 	}
-	h := &harness{store: st, clock: time.Unix(1789490000, 0).UTC()}
+	h := &harness{store: st, clock: time.Unix(1789490000, 0).UTC(), latest: latest.New()}
 	srv, err := NewServer(Deps{
 		Store: st, Config: cfg,
-		Limiter: NewRegisterLimiter(cfg.RegisterLimit, cfg.RegisterLimitBurst),
-		Now:     func() time.Time { return h.clock },
+		Limiter:         NewRegisterLimiter(cfg.RegisterLimit, cfg.RegisterLimitBurst),
+		Now:             func() time.Time { return h.clock },
+		Latest:          h.latest,
+		OnlineThreshold: 30 * time.Second,
 	})
 	if err != nil {
 		t.Fatalf("NewServer() error = %v", err)
