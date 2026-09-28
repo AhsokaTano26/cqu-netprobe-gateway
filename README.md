@@ -643,7 +643,6 @@ docker compose logs gateway | grep -i password
 | `docs/prometheus.md` | 接入 Prometheus / Grafana：抓取配置、指标速查、PromQL、告警规则 |
 | `rules/cqu-netprobe.yml` | Prometheus 告警规则，18 条，可直接加载 |
 | `rules/cqu-netprobe_test.yml` | 上面那份规则的单元测试，`promtool test rules` 运行 |
-| `docs/alertmanager.yml` | Alertmanager 配置：告警按楼栋分发到 Uptime Kuma |
 | `docs/grafana-dashboard.json` | 可直接导入的 Grafana 面板 |
 | `docs/openapi.json` | 接口的 OpenAPI **3.1** 描述，见下 |
 | `docs/targets-v1.md` | Protocol v1 §12 要求的双方共同 Target 定义 |
