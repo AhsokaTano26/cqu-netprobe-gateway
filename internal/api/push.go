@@ -197,7 +197,22 @@ func (s *Server) handlePush(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 7. Accept. Only now does last_seen advance (Protocol v1 §23).
-	s.latest.Put(probe.ProbeID, req.Results, s.now().UTC())
+	now := s.now().UTC()
+	s.latest.Put(probe.ProbeID, req.Results, now)
+
+	// Persist the same instant, so "has this probe ever reported?" outlives the
+	// process. It is written on every accepted push rather than only the first:
+	// an in-memory "already stamped" flag would suppress its own retry, so one
+	// failed write would leave a probe that is pushing every ten seconds looking
+	// like it never reported — and the retire sweep deletes those.
+	//
+	// Best effort. The push is already accepted and a failure here does not make
+	// the measurements any less valid; recording it in the log is the most this
+	// can do without turning a transient write error into a client-visible 5xx.
+	if err := s.store.MarkProbeSeen(probe.ProbeID, now); err != nil {
+		s.logger.Error("failed to persist last_seen", "probe_id", probe.ProbeID, "error", err)
+	}
+
 	if s.self != nil {
 		s.self.PushTotal.Inc()
 	}
