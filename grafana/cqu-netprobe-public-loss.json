@@ -1,0 +1,2982 @@
+{
+  "uid": "cqu-netprobe-public-loss",
+  "title": "CQU NetProbe · 校园网丢包状态",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "tags": [
+    "cqu-netprobe",
+    "campus-network",
+    "public"
+  ],
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "timezone": "browser",
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana",
+        "uid": "-- Grafana --"
+      },
+      "type": "text",
+      "id": 1,
+      "title": "",
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "### 校园网丢包状态\n\n各楼栋最近 5 分钟 ICMP 平均丢包率 · 每 30 秒更新\n\n`良好` <1%　`轻微` 1–5%　`明显` 5–20%　`严重` ≥20%　`暂无数据` 探针在线但无 ICMP 结果　`未部署` 该楼栋尚无探针"
+      },
+      "transparent": false
+    },
+    {
+      "type": "row",
+      "id": 2,
+      "title": "A区",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 3
+      }
+    },
+    {
+      "id": 3,
+      "title": "学生宿舍 A区1舍–A区6舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "a01": {
+                        "text": "A区1舍",
+                        "index": 0
+                      },
+                      "a02": {
+                        "text": "A区2舍",
+                        "index": 1
+                      },
+                      "a03": {
+                        "text": "A区3舍",
+                        "index": 2
+                      },
+                      "a04": {
+                        "text": "A区4舍",
+                        "index": 3
+                      },
+                      "a05": {
+                        "text": "A区5舍",
+                        "index": 4
+                      },
+                      "a06": {
+                        "text": "A区6舍",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spba\", building=~\"^(a01|a02|a03|a04|a05|a06)$\", building_group=\"a_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spba\", building=~\"^(a01|a02|a03|a04|a05|a06)$\", building_group=\"a_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"a01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a06\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "学生宿舍 A区7舍–A区12舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "a07": {
+                        "text": "A区7舍",
+                        "index": 0
+                      },
+                      "a08": {
+                        "text": "A区8舍",
+                        "index": 1
+                      },
+                      "a09": {
+                        "text": "A区9舍",
+                        "index": 2
+                      },
+                      "a10": {
+                        "text": "A区10舍",
+                        "index": 3
+                      },
+                      "a11": {
+                        "text": "A区11舍",
+                        "index": 4
+                      },
+                      "a12": {
+                        "text": "A区12舍",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spba\", building=~\"^(a07|a08|a09|a10|a11|a12)$\", building_group=\"a_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spba\", building=~\"^(a07|a08|a09|a10|a11|a12)$\", building_group=\"a_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"a07\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a08\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a09\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a10\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a11\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"a12\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "其他楼栋",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "acd": {
+                        "text": "ACD楼",
+                        "index": 0
+                      },
+                      "xuelin": {
+                        "text": "学林宾馆",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spba\", building=~\"^(acd|xuelin)$\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spba\", building=~\"^(acd|xuelin)$\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"acd\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"xuelin\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 6,
+      "title": "B区",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "id": 7,
+      "title": "学生宿舍 B区1舍–B区6舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "b01": {
+                        "text": "B区1舍",
+                        "index": 0
+                      },
+                      "b02": {
+                        "text": "B区2舍",
+                        "index": 1
+                      },
+                      "b03": {
+                        "text": "B区3舍",
+                        "index": 2
+                      },
+                      "b04": {
+                        "text": "B区4舍",
+                        "index": 3
+                      },
+                      "b05": {
+                        "text": "B区5舍",
+                        "index": 4
+                      },
+                      "b06": {
+                        "text": "B区6舍",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spbb\", building=~\"^(b01|b02|b03|b04|b05|b06)$\", building_group=\"b_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spbb\", building=~\"^(b01|b02|b03|b04|b05|b06)$\", building_group=\"b_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"b01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b06\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "学生宿舍 B区7舍–B区12舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "b07": {
+                        "text": "B区7舍",
+                        "index": 0
+                      },
+                      "b08": {
+                        "text": "B区8舍",
+                        "index": 1
+                      },
+                      "b09": {
+                        "text": "B区9舍",
+                        "index": 2
+                      },
+                      "b10": {
+                        "text": "B区10舍",
+                        "index": 3
+                      },
+                      "b11": {
+                        "text": "B区11舍",
+                        "index": 4
+                      },
+                      "b12": {
+                        "text": "B区12舍",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spbb\", building=~\"^(b07|b08|b09|b10|b11|b12)$\", building_group=\"b_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spbb\", building=~\"^(b07|b08|b09|b10|b11|b12)$\", building_group=\"b_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"b07\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b08\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b09\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b10\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b11\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"b12\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "其他楼栋",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "qj": {
+                        "text": "青教楼",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spbb\", building=~\"^(qj)$\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spbb\", building=~\"^(qj)$\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"qj\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 10,
+      "title": "C区",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      }
+    },
+    {
+      "id": 11,
+      "title": "学生宿舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "c01": {
+                        "text": "C区1舍",
+                        "index": 0
+                      },
+                      "c02": {
+                        "text": "C区2舍",
+                        "index": 1
+                      },
+                      "c03": {
+                        "text": "C区3舍",
+                        "index": 2
+                      },
+                      "c04": {
+                        "text": "C区4舍",
+                        "index": 3
+                      },
+                      "c05": {
+                        "text": "C区5舍",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"spbc\", building=~\"^(c01|c02|c03|c04|c05)$\", building_group=\"c_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"spbc\", building=~\"^(c01|c02|c03|c04|c05)$\", building_group=\"c_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"c01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"c02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"c03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"c04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"c05\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 12,
+      "title": "虎溪",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      }
+    },
+    {
+      "id": 13,
+      "title": "兰园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 34
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ly01": {
+                        "text": "兰园1栋",
+                        "index": 0
+                      },
+                      "ly02": {
+                        "text": "兰园2栋",
+                        "index": 1
+                      },
+                      "ly03": {
+                        "text": "兰园3栋",
+                        "index": 2
+                      },
+                      "ly04": {
+                        "text": "兰园4栋",
+                        "index": 3
+                      },
+                      "ly05": {
+                        "text": "兰园5栋",
+                        "index": 4
+                      },
+                      "ly06": {
+                        "text": "兰园6栋",
+                        "index": 5
+                      },
+                      "ly07": {
+                        "text": "兰园7栋",
+                        "index": 6
+                      },
+                      "ly08": {
+                        "text": "兰园8栋",
+                        "index": 7
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(ly01|ly02|ly03|ly04|ly05|ly06|ly07|ly08)$\", building_group=\"ly\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(ly01|ly02|ly03|ly04|ly05|ly06|ly07|ly08)$\", building_group=\"ly\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"ly01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly06\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly07\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"ly08\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "荷园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 34
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "hy01": {
+                        "text": "荷园1栋",
+                        "index": 0
+                      },
+                      "hy02": {
+                        "text": "荷园2栋",
+                        "index": 1
+                      },
+                      "hy03": {
+                        "text": "荷园3栋",
+                        "index": 2
+                      },
+                      "hy04": {
+                        "text": "荷园4栋",
+                        "index": 3
+                      },
+                      "hy05": {
+                        "text": "荷园5栋",
+                        "index": 4
+                      },
+                      "hy06": {
+                        "text": "荷园6栋",
+                        "index": 5
+                      },
+                      "hy07": {
+                        "text": "荷园7栋",
+                        "index": 6
+                      },
+                      "hy08": {
+                        "text": "荷园8栋",
+                        "index": 7
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(hy01|hy02|hy03|hy04|hy05|hy06|hy07|hy08)$\", building_group=\"hy\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(hy01|hy02|hy03|hy04|hy05|hy06|hy07|hy08)$\", building_group=\"hy\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"hy01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy06\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy07\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"hy08\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "梅园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "my01": {
+                        "text": "梅园1栋",
+                        "index": 0
+                      },
+                      "my02": {
+                        "text": "梅园2栋",
+                        "index": 1
+                      },
+                      "my03": {
+                        "text": "梅园3栋",
+                        "index": 2
+                      },
+                      "my04": {
+                        "text": "梅园4栋",
+                        "index": 3
+                      },
+                      "my05": {
+                        "text": "梅园5栋",
+                        "index": 4
+                      },
+                      "my06": {
+                        "text": "梅园6栋",
+                        "index": 5
+                      },
+                      "my07": {
+                        "text": "梅园7栋",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(my01|my02|my03|my04|my05|my06|my07)$\", building_group=\"my\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(my01|my02|my03|my04|my05|my06|my07)$\", building_group=\"my\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"my01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my06\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"my07\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "松园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sy01": {
+                        "text": "松园1栋",
+                        "index": 0
+                      },
+                      "sy02": {
+                        "text": "松园2栋",
+                        "index": 1
+                      },
+                      "sy03": {
+                        "text": "松园3栋",
+                        "index": 2
+                      },
+                      "sy04": {
+                        "text": "松园4栋",
+                        "index": 3
+                      },
+                      "sy05": {
+                        "text": "松园5栋",
+                        "index": 4
+                      },
+                      "sy06": {
+                        "text": "松园6栋",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(sy01|sy02|sy03|sy04|sy05|sy06)$\", building_group=\"sy\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(sy01|sy02|sy03|sy04|sy05|sy06)$\", building_group=\"sy\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"sy01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"sy02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"sy03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"sy04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"sy05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"sy06\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "竹园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 51
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "zy01": {
+                        "text": "竹园1栋",
+                        "index": 0
+                      },
+                      "zy02": {
+                        "text": "竹园2栋",
+                        "index": 1
+                      },
+                      "zy03": {
+                        "text": "竹园3栋",
+                        "index": 2
+                      },
+                      "zy04": {
+                        "text": "竹园4栋",
+                        "index": 3
+                      },
+                      "zy05": {
+                        "text": "竹园5栋",
+                        "index": 4
+                      },
+                      "zy06": {
+                        "text": "竹园6栋",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(zy01|zy02|zy03|zy04|zy05|zy06)$\", building_group=\"zy\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(zy01|zy02|zy03|zy04|zy05|zy06)$\", building_group=\"zy\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"zy01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"zy02\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"zy03\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"zy04\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"zy05\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"zy06\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "菊园",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 12,
+        "x": 0,
+        "y": 58
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "jy01": {
+                        "text": "博士生公寓",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"hx\", building=~\"^(jy01)$\", building_group=\"jy\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"hx\", building=~\"^(jy01)$\", building_group=\"jy\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"jy01\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 19,
+      "title": "两江",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 61
+      }
+    },
+    {
+      "id": 20,
+      "title": "学生宿舍",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 62
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "lj01": {
+                        "text": "两江1栋",
+                        "index": 0
+                      },
+                      "lj02": {
+                        "text": "两江2栋",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "未部署",
+                        "index": 0,
+                        "color": "#5c5c5c"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "暂无数据",
+                        "index": 4,
+                        "color": "#8e8e8e"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "building",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "building": "楼栋",
+              "Value": "丢包率"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "refId": "A",
+          "expr": "avg by (building) (avg_over_time(campus_probe_icmp_loss_ratio{campus=\"lj\", building=~\"^(lj01|lj02)$\", building_group=\"lj_dorm\"}[5m]))\n  or avg by (building) (campus_probe_online{campus=\"lj\", building=~\"^(lj01|lj02)$\", building_group=\"lj_dorm\"}) * NaN\n  or label_replace(vector(-1), \"building\", \"lj01\", \"\", \"\")\n  or label_replace(vector(-1), \"building\", \"lj02\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  }
+}
