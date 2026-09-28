@@ -30,6 +30,15 @@ type Probe struct {
 	// through the public registration page ("admin" | "public"). It is what lets
 	// the admin list distinguish "awaiting approval" from "deliberately disabled".
 	CreatedVia string
+	// LastSeenAt is when a push from this probe was last accepted. It is the
+	// persisted form of the metrics collector's "online" rule, so the answer
+	// survives a restart instead of waiting for every probe's next push.
+	//
+	// Zero means the probe has never had a push accepted — which is also what a
+	// NULL column scans to. That equivalence is deliberate: the column is
+	// nullable so that "never pushed" is distinguishable in SQL from "pushed at
+	// some point", and that is the only distinction an automatic deletion needs.
+	LastSeenAt time.Time
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
 }
@@ -48,7 +57,8 @@ func unixOrZero(sec int64) time.Time {
 
 const probeColumns = `id, probe_id, token_hash, campus_code, campus_name,
 	building_group_code, building_group_name, building_code, building_name,
-	network_type, enabled, description, created_at, updated_at, rotated_at, created_via`
+	network_type, enabled, description, created_at, updated_at, rotated_at, created_via,
+	last_seen_at`
 
 func scanProbe(row interface{ Scan(...any) error }) (*Probe, error) {
 	var p Probe
@@ -56,10 +66,13 @@ func scanProbe(row interface{ Scan(...any) error }) (*Probe, error) {
 	var createdAt, updatedAt int64
 	var rotatedAt int64
 	var createdVia string
+	// NullInt64, not int64: last_seen_at is the one nullable column here, and a
+	// probe that has never pushed has no value in it at all.
+	var lastSeenAt sql.NullInt64
 	err := row.Scan(&p.ID, &p.ProbeID, &p.TokenHash, &p.CampusCode, &p.CampusName,
 		&p.BuildingGroupCode, &p.BuildingGroupName, &p.BuildingCode, &p.BuildingName,
 		&p.NetworkType, &enabled, &p.Description, &createdAt, &updatedAt,
-		&rotatedAt, &createdVia)
+		&rotatedAt, &createdVia, &lastSeenAt)
 	if err != nil {
 		return nil, err
 	}
@@ -68,6 +81,9 @@ func scanProbe(row interface{ Scan(...any) error }) (*Probe, error) {
 	p.UpdatedAt = time.Unix(updatedAt, 0).UTC()
 	p.RotatedAt = unixOrZero(rotatedAt)
 	p.CreatedVia = createdVia
+	if lastSeenAt.Valid {
+		p.LastSeenAt = unixOrZero(lastSeenAt.Int64)
+	}
 	return &p, nil
 }
 
