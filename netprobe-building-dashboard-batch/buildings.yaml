@@ -1,0 +1,355 @@
+# CQU NetProbe 楼栋清单
+# 共 5 个校区、70 栋。
+# id 创建后不可修改；它会进入 Prometheus building label 与 probe_id。
+
+buildings:
+  - campus: spba
+    id: a01
+    name: A区1舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a02
+    name: A区2舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a03
+    name: A区3舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a04
+    name: A区4舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a05
+    name: A区5舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a06
+    name: A区6舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a07
+    name: A区7舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a08
+    name: A区8舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a09
+    name: A区9舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a10
+    name: A区10舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a11
+    name: A区11舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: a12
+    name: A区12舍
+    building_group: a_dorm
+    building_group_name: A区学生宿舍
+  - campus: spba
+    id: acd
+    name: ACD楼
+    building_group: a_acd
+    building_group_name: A区acd楼
+  - campus: spba
+    id: xuelin
+    name: 学林宾馆
+    building_group: a_hotel
+    building_group_name: A区学林宾馆
+  - campus: spbb
+    id: b01
+    name: B区1舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b02
+    name: B区2舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b03
+    name: B区3舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b04
+    name: B区4舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b05
+    name: B区5舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b06
+    name: B区6舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b07
+    name: B区7舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b08
+    name: B区8舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b09
+    name: B区9舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b10
+    name: B区10舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b11
+    name: B区11舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: b12
+    name: B区12舍
+    building_group: b_dorm
+    building_group_name: B区学生宿舍
+  - campus: spbb
+    id: qj
+    name: 青教楼
+    building_group: b_teach
+    building_group_name: B区教学楼
+  - campus: spbc
+    id: c01
+    name: C区1舍
+    building_group: c_dorm
+    building_group_name: C区学生宿舍
+  - campus: spbc
+    id: c02
+    name: C区2舍
+    building_group: c_dorm
+    building_group_name: C区学生宿舍
+  - campus: spbc
+    id: c03
+    name: C区3舍
+    building_group: c_dorm
+    building_group_name: C区学生宿舍
+  - campus: spbc
+    id: c04
+    name: C区4舍
+    building_group: c_dorm
+    building_group_name: C区学生宿舍
+  - campus: spbc
+    id: c05
+    name: C区5舍
+    building_group: c_dorm
+    building_group_name: C区学生宿舍
+  - campus: hx
+    id: jy01
+    name: 博士生公寓
+    building_group: jy
+    building_group_name: 菊园
+  - campus: hx
+    id: my01
+    name: 梅园1栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my02
+    name: 梅园2栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my03
+    name: 梅园3栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my04
+    name: 梅园4栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my05
+    name: 梅园5栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my06
+    name: 梅园6栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: my07
+    name: 梅园7栋
+    building_group: my
+    building_group_name: 梅园
+  - campus: hx
+    id: sy01
+    name: 松园1栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: sy02
+    name: 松园2栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: sy03
+    name: 松园3栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: sy04
+    name: 松园4栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: sy05
+    name: 松园5栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: sy06
+    name: 松园6栋
+    building_group: sy
+    building_group_name: 松园
+  - campus: hx
+    id: zy01
+    name: 竹园1栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: zy02
+    name: 竹园2栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: zy03
+    name: 竹园3栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: zy04
+    name: 竹园4栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: zy05
+    name: 竹园5栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: zy06
+    name: 竹园6栋
+    building_group: zy
+    building_group_name: 竹园
+  - campus: hx
+    id: ly01
+    name: 兰园1栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly02
+    name: 兰园2栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly03
+    name: 兰园3栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly04
+    name: 兰园4栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly05
+    name: 兰园5栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly06
+    name: 兰园6栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly07
+    name: 兰园7栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: ly08
+    name: 兰园8栋
+    building_group: ly
+    building_group_name: 兰园
+  - campus: hx
+    id: hy01
+    name: 荷园1栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy02
+    name: 荷园2栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy03
+    name: 荷园3栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy04
+    name: 荷园4栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy05
+    name: 荷园5栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy06
+    name: 荷园6栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy07
+    name: 荷园7栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: hx
+    id: hy08
+    name: 荷园8栋
+    building_group: hy
+    building_group_name: 荷园
+  - campus: lj
+    id: lj01
+    name: 两江1栋
+    building_group: lj_dorm
+    building_group_name: 两江学生宿舍
+  - campus: lj
+    id: lj02
+    name: 两江2栋
+    building_group: lj_dorm
+    building_group_name: 两江学生宿舍

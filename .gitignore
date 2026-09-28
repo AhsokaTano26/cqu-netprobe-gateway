@@ -28,3 +28,8 @@ coverage.txt
 .idea/
 .vscode/
 *.swp
+
+__pycache__/
+.env
+public-links.json
+
