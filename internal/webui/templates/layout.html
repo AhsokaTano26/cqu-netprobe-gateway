@@ -31,12 +31,18 @@
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     <button type="submit" class="link">登出 ({{.Username}})</button>
   </form>
-  {{else if .PublicNav}}
-  {{/* The only way off the registration form for a visitor who has not
-       registered anything, so it is a .btn rather than a nav link: it is the
-       page's second action, not a section of a site they can already see. */}}
+  {{else if or (eq .PublicPage "register") (eq .PublicPage "probes")}}
+  {{/* One .btn, not a nav bar: the visitor has exactly two destinations, and
+       this is the one they are not on. A site with two pages cannot support a
+       nav that highlights itself, and a link to the page you are already
+       looking at is just a way to lose your place. */}}
+  {{/* Spelled as a whitelist of the two known pages rather than as "not the
+       other one": an unrecognised value has to render nothing, and "neither
+       matches" is exactly the shape that would otherwise render both — one of
+       them pointing at the page the visitor is standing on. */}}
   <nav>
-    <a class="btn" href="/probes">探针列表</a>
+    {{if eq .PublicPage "register"}}<a class="btn" href="/probes">探针列表</a>{{end}}
+    {{if eq .PublicPage "probes"}}<a class="btn" href="/">注册探针</a>{{end}}
   </nav>
   {{end}}
 </header>

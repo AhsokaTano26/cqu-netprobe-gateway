@@ -232,23 +232,52 @@ func TestLayoutShowsTheBundledLogo(t *testing.T) {
 
 // The visitor nav cannot be inferred from "no Username", because the one-shot
 // token page is anonymous too and is exactly the page that must not have it.
-// So it is opt-in, and this pins both halves of that.
-func TestPublicNavIsOptIn(t *testing.T) {
+// So it is opt-in, and each of the two public pages offers the other.
+//
+// The button is matched whole rather than by its href: the brand in the topbar
+// is already an <a href="/">, so on the probe list a bare href would pass on
+// the logo and prove nothing about the button.
+func TestPublicNavOffersTheOtherPage(t *testing.T) {
 	tmpl, err := Parse(fakePageFS(), "hello.html")
 	if err != nil {
 		t.Fatalf("Parse() error = %v", err)
 	}
+	render := func(d PageData) string {
+		rec := httptest.NewRecorder()
+		Render(rec, http.StatusOK, tmpl, "hello.html", d)
+		return rec.Body.String()
+	}
+	const toProbes = `<a class="btn" href="/probes">探针列表</a>`
+	const toRegister = `<a class="btn" href="/">注册探针</a>`
 
-	rec := httptest.NewRecorder()
-	Render(rec, http.StatusOK, tmpl, "hello.html", PageData{Title: "hi"})
-	if contains(rec.Body.String(), `href="/probes"`) {
+	// No page named: no navigation at all, which is what the token page gets.
+	body := render(PageData{Title: "hi"})
+	if contains(body, toProbes) || contains(body, toRegister) {
 		t.Error("the layout rendered the visitor nav without being asked to")
 	}
 
-	rec = httptest.NewRecorder()
-	Render(rec, http.StatusOK, tmpl, "hello.html", PageData{Title: "hi", PublicNav: true})
-	if !contains(rec.Body.String(), `href="/probes"`) {
-		t.Error("PublicNav did not render the way into the probe list")
+	// On the registration form: the way to the list, and not back to itself.
+	body = render(PageData{Title: "hi", PublicPage: PublicRegister})
+	if !contains(body, toProbes) {
+		t.Error("the registration page does not offer the probe list")
+	}
+	if contains(body, toRegister) {
+		t.Error("the registration page links to itself")
+	}
+
+	// On the list: the way back to the form, and not to itself.
+	body = render(PageData{Title: "hi", PublicPage: PublicProbes})
+	if !contains(body, toRegister) {
+		t.Error("the probe list does not offer registration")
+	}
+	if contains(body, toProbes) {
+		t.Error("the probe list links to itself")
+	}
+
+	// An unrecognised value renders nothing rather than a wrong thing.
+	body = render(PageData{Title: "hi", PublicPage: "typo"})
+	if contains(body, toProbes) || contains(body, toRegister) {
+		t.Error("an unknown PublicPage rendered navigation")
 	}
 }
 

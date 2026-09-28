@@ -276,7 +276,7 @@ func (s *Server) renderForm(w http.ResponseWriter, status int, errMsg, campus st
 		pages["buildings"] = buildings
 	}
 	webui.Render(w, status, s.templates, "register.html", webui.PageData{
-		Title: "注册探针", PublicNav: true, Error: errMsg, Pages: pages,
+		Title: "注册探针", PublicPage: webui.PublicRegister, Error: errMsg, Pages: pages,
 	})
 }
 

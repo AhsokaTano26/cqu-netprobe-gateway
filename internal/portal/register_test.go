@@ -95,17 +95,29 @@ func TestRegisterFormNeedsNoAuth(t *testing.T) {
 // not carry it: that page is the only place a plaintext token ever exists, and
 // a link off it can cost the visitor the credential for good.
 //
-// The assertion is on href="/probes" exactly. The pager's links all carry a
-// query (href="/probes?per_page=…"), so on the list page this can only be the
-// nav, and on the token page the only other link is "← 返回" to "/".
+// The buttons are matched whole, because both pages already carry other links
+// to the same places: the topbar brand is an <a href="/">, and the pager's
+// hrefs are all href="/probes?per_page=…". A bare href would pass on those and
+// prove nothing about the nav.
 func TestVisitorNavReachesEveryPublicPageButTheTokenPage(t *testing.T) {
 	h := newHarness(t)
+	const toProbes = `<a class="btn" href="/probes">探针列表</a>`
+	const toRegister = `<a class="btn" href="/">注册探针</a>`
 
-	if form := h.do(t, http.MethodGet, "/", nil, "").Body.String(); !strings.Contains(form, `href="/probes"`) {
+	// Each page offers the other, and only the other.
+	form := h.do(t, http.MethodGet, "/", nil, "").Body.String()
+	if !strings.Contains(form, toProbes) {
 		t.Error("the registration form has no way into the public probe list")
 	}
-	if list := h.do(t, http.MethodGet, "/probes", nil, "").Body.String(); !strings.Contains(list, `href="/probes"`) {
-		t.Error("the probe list does not carry the shared nav")
+	if strings.Contains(form, toRegister) {
+		t.Error("the registration form links to itself")
+	}
+	list := h.do(t, http.MethodGet, "/probes", nil, "").Body.String()
+	if !strings.Contains(list, toRegister) {
+		t.Error("the probe list has no way back to the registration form")
+	}
+	if strings.Contains(list, toProbes) {
+		t.Error("the probe list links to itself")
 	}
 
 	rec := h.do(t, http.MethodPost, "/", url.Values{
@@ -123,8 +135,9 @@ func TestVisitorNavReachesEveryPublicPageButTheTokenPage(t *testing.T) {
 	if expired.Code != http.StatusGone {
 		t.Fatalf("replay status = %d, want 410", expired.Code)
 	}
-	for name, rec := range map[string]*httptest.ResponseRecorder{"fresh": fresh, "expired": expired} {
-		if strings.Contains(rec.Body.String(), `href="/probes"`) {
+	for name, page := range map[string]*httptest.ResponseRecorder{"fresh": fresh, "expired": expired} {
+		body := page.Body.String()
+		if strings.Contains(body, toProbes) || strings.Contains(body, toRegister) {
 			t.Errorf("the %s token page invites the visitor away from the token", name)
 		}
 	}
