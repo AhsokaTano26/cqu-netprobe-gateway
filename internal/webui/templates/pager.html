@@ -1,0 +1,27 @@
+{{define "pager"}}
+{{/* Shared by the admin probe list and the public probe list. It lives in webui
+     rather than in either page file so the two cannot drift apart.
+
+     . is a webui.Pager: a Pagination plus the page's own query string. All the
+     arithmetic — which pages to draw, whether there is a previous one — is done
+     in Go, because the template func map has none. */}}
+<p class="muted pager-caption">
+  {{if .Total}}第 {{.From}}–{{.To}} 条，共 {{.Total}} 条{{else}}暂无数据{{end}}
+</p>
+{{if gt .TotalPages 1}}
+<nav class="pagination" aria-label="分页">
+  {{if .HasPrev}}<a href="{{.Query}}page={{.PrevPage}}">← 上一页</a>
+  {{else}}<span class="disabled">← 上一页</span>{{end}}
+
+  {{$pager := .}}
+  {{range .Numbers}}
+    {{if eq . 0}}<span class="gap" aria-hidden="true">…</span>
+    {{else if eq . $pager.Page}}<span class="current" aria-current="page">{{.}}</span>
+    {{else}}<a href="{{$pager.Query}}page={{.}}">{{.}}</a>{{end}}
+  {{end}}
+
+  {{if .HasNext}}<a href="{{.Query}}page={{.NextPage}}">下一页 →</a>
+  {{else}}<span class="disabled">下一页 →</span>{{end}}
+</nav>
+{{end}}
+{{end}}

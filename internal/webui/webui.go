@@ -14,7 +14,11 @@ import (
 	"time"
 )
 
-//go:embed templates/layout.html static/*
+// The template pattern is a glob rather than a list of names so a new shared
+// partial is picked up just by existing; Parse still names each file it wants,
+// because a template set only gets the ones it asks for.
+//
+//go:embed templates/*.html static/*
 var assets embed.FS
 
 // PageData is the layout's view model. The portal leaves Username and CSRF
@@ -85,7 +89,10 @@ func Parse(pageFS fs.FS, pages ...string) (Templates, error) {
 		t := template.New("layout.html").Funcs(funcs)
 
 		var err error
-		if t, err = t.ParseFS(assets, "templates/layout.html"); err != nil {
+		// pageFS holds the calling package's pages; these two come from webui, so
+		// every page can reference the shared pager without its package owning a
+		// copy of it.
+		if t, err = t.ParseFS(assets, "templates/layout.html", "templates/pager.html"); err != nil {
 			return nil, err
 		}
 		if t, err = t.ParseFS(pageFS, page); err != nil {

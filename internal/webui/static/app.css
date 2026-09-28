@@ -197,3 +197,22 @@ ul.errors {
 }
 ul.errors li { margin: 2px 0; }
 .muted { color: var(--muted); }
+/* Pager, shared by the admin probe list and the public one. The links carry the
+   page's own filters, so turning a page never drops the operator's tab or the
+   page size they chose. */
+.pager-caption { margin: 12px 0 0; font-size: 13px; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
+.pagination a, .pagination .current, .pagination .disabled, .pagination .gap {
+  min-width: 32px; padding: 4px 8px; text-align: center;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.pagination a { color: var(--ink); text-decoration: none; background: var(--panel); }
+.pagination a:hover { border-color: var(--accent); color: var(--accent); }
+.pagination .current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.pagination .disabled { color: var(--muted); background: var(--panel); }
+/* An elided run, not a page. */
+.pagination .gap { border-color: transparent; color: var(--muted); }
+/* The page-size picker stays inline; the global label rule would stretch it. */
+.per-page { margin: 12px 0 0; }
+.per-page label { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.per-page .select { min-width: 90px; }

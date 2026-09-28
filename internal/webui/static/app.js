@@ -467,3 +467,43 @@
     });
   });
 })();
+
+// Fills a paired field from a datalist.
+//
+// The building forms ask for a group code (sy) and a group name (松园) — two
+// spellings of one fact, already paired in the datalist that backs the code
+// field. Retyping the second by hand is how a typo becomes an unmergeable
+// Prometheus series, which is the whole reason those fields carry a datalist.
+//
+// data-autofill names a field *in the same form*, not a selector: the buildings
+// page repeats this pair once per row for inline editing, so an id would be
+// duplicated. Matching is exact — a value the datalist does not know leaves the
+// target alone, so a deliberately custom name is never overwritten by a prefix.
+(function () {
+  "use strict";
+
+  document.querySelectorAll("[data-autofill]").forEach(function (source) {
+    var listId = source.getAttribute("list");
+    var list = listId && document.getElementById(listId);
+    var target = source.form && source.form.elements[source.dataset.autofill];
+    if (!list || !list.options || !target) {
+      return;
+    }
+
+    var fill = function () {
+      var typed = source.value.trim();
+      for (var i = 0; i < list.options.length; i++) {
+        if (list.options[i].value === typed) {
+          // The datalist pairs code -> name as option value -> option text.
+          target.value = (list.options[i].textContent || "").trim();
+          return;
+        }
+      }
+    };
+
+    // input covers typing and picking from the native datalist; change covers a
+    // value set programmatically, which fires no input event.
+    source.addEventListener("input", fill);
+    source.addEventListener("change", fill);
+  });
+})();

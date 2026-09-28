@@ -273,3 +273,40 @@ func contains(haystack, needle string) bool {
 	}
 	return false
 }
+
+// The building forms pair a group code with a group name, and app.js fills the
+// second in from the first. Neither half can be run here — there is no browser
+// in this repo — so the contract is asserted the way the other static hooks are:
+// by reading both sides and checking they agree.
+func TestBuildingFormsCarryTheAutofillHook(t *testing.T) {
+	served := httptest.NewRecorder()
+	StaticHandler().ServeHTTP(served, httptest.NewRequest(http.MethodGet, "/static/app.js", nil))
+	if !contains(served.Body.String(), "data-autofill") {
+		t.Fatal("app.js does not implement the autofill hook, so the attribute is inert")
+	}
+
+	raw, err := os.ReadFile(filepath.Join("..", "admin", "templates", "buildings.html"))
+	if err != nil {
+		t.Fatalf("read buildings.html: %v", err)
+	}
+	body := string(raw)
+
+	hooks := regexp.MustCompile(`list="([^"]+)"\s+data-autofill="([^"]+)"`).FindAllStringSubmatch(body, -1)
+	if len(hooks) == 0 {
+		t.Fatal("no field pairs the group code with the group name")
+	}
+
+	for _, m := range hooks {
+		// The hook reads the labels out of the datalist the field points at, so
+		// that datalist has to be on the same page.
+		if !contains(body, `id="`+m[1]+`"`) {
+			t.Errorf("list=%q names no datalist on the page", m[1])
+		}
+		// And the field it writes to has to exist, or the script silently does
+		// nothing — which is exactly the failure a browser test would catch and
+		// this one has to catch instead.
+		if !contains(body, `name="`+m[2]+`"`) {
+			t.Errorf("data-autofill names %q, which is not a field on the page", m[2])
+		}
+	}
+}
