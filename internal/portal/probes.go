@@ -59,7 +59,7 @@ func (s *Server) handleProbeList(w http.ResponseWriter, r *http.Request) {
 	lo, hi := pg.Bounds()
 
 	webui.Render(w, http.StatusOK, s.templates, "probes.html", webui.PageData{
-		Title: "探针",
+		Title: "探针", PublicNav: true,
 		Pages: map[string]any{
 			"probes":         rows[lo:hi],
 			"perPage":        perPage,

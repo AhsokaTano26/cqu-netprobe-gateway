@@ -32,6 +32,11 @@ body {
 .topbar nav { display: flex; gap: 16px; margin-left: auto; }
 .topbar a { color: var(--ink); text-decoration: none; }
 .topbar a:hover { color: var(--accent); }
+/* The visitor's entry point is an <a class="btn">. .topbar a:hover matches it
+   too — same specificity, and it comes later — so left alone it paints the
+   label with the accent the button is already sitting on, and the button goes
+   blank exactly when the pointer is over it. */
+.topbar a.btn:hover { color: #fff; filter: brightness(1.07); }
 main { max-width: 1080px; margin: 32px auto; padding: 0 24px; }
 /* Aligned with main so the footer sits under the content rather than the
    viewport, and muted so it never competes with the page. */

@@ -29,6 +29,15 @@ type PageData struct {
 	CSRF     string
 	Error    string
 	Pages    map[string]any
+	// PublicNav renders the visitor navigation — currently just the way in to the
+	// public probe list — in the topbar.
+	//
+	// Opt-in, and deliberately not inferred from "no Username": the one-shot token
+	// page is anonymous too, and it is the only place a plaintext token ever
+	// exists. A link inviting the visitor off that page can cost them the
+	// credential for good, so the page that must not have navigation has to be the
+	// one that says so. Every other anonymous page sets this.
+	PublicNav bool
 	// Year is the copyright year in the footer. Render fills it with the
 	// current one when it is zero, so nobody has to bump a literal every
 	// January; a page sets it only to pin the value, which is what a test does.

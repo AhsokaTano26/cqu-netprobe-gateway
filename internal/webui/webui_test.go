@@ -230,6 +230,28 @@ func TestLayoutShowsTheBundledLogo(t *testing.T) {
 	}
 }
 
+// The visitor nav cannot be inferred from "no Username", because the one-shot
+// token page is anonymous too and is exactly the page that must not have it.
+// So it is opt-in, and this pins both halves of that.
+func TestPublicNavIsOptIn(t *testing.T) {
+	tmpl, err := Parse(fakePageFS(), "hello.html")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	Render(rec, http.StatusOK, tmpl, "hello.html", PageData{Title: "hi"})
+	if contains(rec.Body.String(), `href="/probes"`) {
+		t.Error("the layout rendered the visitor nav without being asked to")
+	}
+
+	rec = httptest.NewRecorder()
+	Render(rec, http.StatusOK, tmpl, "hello.html", PageData{Title: "hi", PublicNav: true})
+	if !contains(rec.Body.String(), `href="/probes"`) {
+		t.Error("PublicNav did not render the way into the probe list")
+	}
+}
+
 // The token page's copy buttons are inert without this file, and an embed
 // pattern that missed it would fail at request time rather than at build time.
 func TestStaticHandlerServesCopyScript(t *testing.T) {

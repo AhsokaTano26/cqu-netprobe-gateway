@@ -90,6 +90,46 @@ func TestRegisterFormNeedsNoAuth(t *testing.T) {
 	}
 }
 
+// The visitor nav is the only route from the registration form to the public
+// probe list, and the one-shot token page is the one anonymous page that must
+// not carry it: that page is the only place a plaintext token ever exists, and
+// a link off it can cost the visitor the credential for good.
+//
+// The assertion is on href="/probes" exactly. The pager's links all carry a
+// query (href="/probes?per_page=…"), so on the list page this can only be the
+// nav, and on the token page the only other link is "← 返回" to "/".
+func TestVisitorNavReachesEveryPublicPageButTheTokenPage(t *testing.T) {
+	h := newHarness(t)
+
+	if form := h.do(t, http.MethodGet, "/", nil, "").Body.String(); !strings.Contains(form, `href="/probes"`) {
+		t.Error("the registration form has no way into the public probe list")
+	}
+	if list := h.do(t, http.MethodGet, "/probes", nil, "").Body.String(); !strings.Contains(list, `href="/probes"`) {
+		t.Error("the probe list does not carry the shared nav")
+	}
+
+	rec := h.do(t, http.MethodPost, "/", url.Values{
+		"campus_code": {"hx"}, "building_code": {"sy01"}, "network_type": {"wired"},
+	}, "10.1.2.9:5555")
+	loc := rec.Header().Get("Location")
+
+	// Both renders of the slot: the one that shows the token, and the one that
+	// explains it is gone.
+	fresh := h.do(t, http.MethodGet, loc, nil, "")
+	if fresh.Code != http.StatusOK {
+		t.Fatalf("token page status = %d, want 200", fresh.Code)
+	}
+	expired := h.do(t, http.MethodGet, loc, nil, "")
+	if expired.Code != http.StatusGone {
+		t.Fatalf("replay status = %d, want 410", expired.Code)
+	}
+	for name, rec := range map[string]*httptest.ResponseRecorder{"fresh": fresh, "expired": expired} {
+		if strings.Contains(rec.Body.String(), `href="/probes"`) {
+			t.Errorf("the %s token page invites the visitor away from the token", name)
+		}
+	}
+}
+
 func TestRegisterFormFiltersBuildingsByCampus(t *testing.T) {
 	h := newHarness(t)
 	if err := h.store.CreateCampus(&store.Campus{Code: "aq", Name: "A区"}); err != nil {
