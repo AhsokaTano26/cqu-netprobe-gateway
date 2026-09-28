@@ -32,6 +32,16 @@ func probe(id string) store.Probe {
 	}
 }
 
+// probeSeen is a probe whose last push was accepted at. Both halves matter now:
+// the measurements come from the in-memory store and the online rule from the
+// persisted last_seen_at, so a test that sets only one of them describes a
+// gateway that cannot exist.
+func probeSeen(id string, at time.Time) store.Probe {
+	p := probe(id)
+	p.LastSeenAt = at
+	return p
+}
+
 func f64(v float64) *float64 { return &v }
 func intp(v int) *int        { return &v }
 
@@ -71,7 +81,7 @@ func TestCollectOnlineProbeExposesMeasurements(t *testing.T) {
 	l := latest.New()
 	l.Put("hx-sy01-aaaaaa", icmpResults(12.3), now.Add(-5*time.Second))
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now.Add(-5*time.Second))}}, now)
 
 	want := `
 # HELP campus_probe_icmp_rtt_seconds Average ICMP round-trip time in seconds.
@@ -88,7 +98,7 @@ func TestCollectConvertsMillisecondsToSeconds(t *testing.T) {
 	l := latest.New()
 	l.Put("hx-sy01-aaaaaa", icmpResults(1234.5), now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	want := `
 # HELP campus_probe_icmp_rtt_seconds Average ICMP round-trip time in seconds.
@@ -118,7 +128,7 @@ func TestCollectOnlineBoundary(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			l := latest.New()
 			l.Put("hx-sy01-aaaaaa", icmpResults(12.3), now.Add(-tc.age))
-			reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+			reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now.Add(-tc.age))}}, now)
 
 			want := `
 # HELP campus_probe_online Whether the probe pushed successfully within the online threshold.
@@ -137,7 +147,7 @@ func TestCollectStaleProbeHidesMeasurements(t *testing.T) {
 	l := latest.New()
 	l.Put("hx-sy01-aaaaaa", icmpResults(12.3), now.Add(-31*time.Second))
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now.Add(-31*time.Second))}}, now)
 
 	// online and last_seen must still be present.
 	wantKept := `
@@ -168,7 +178,7 @@ func TestCollectStaleProbeKeepsLastSeen(t *testing.T) {
 	l := latest.New()
 	l.Put("hx-sy01-aaaaaa", icmpResults(12.3), receivedAt)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", receivedAt)}}, now)
 
 	want := `
 # HELP campus_probe_last_seen_timestamp_seconds Unix timestamp of the last accepted push.
@@ -204,7 +214,7 @@ func TestCollectDisabledProbeEmitsNothing(t *testing.T) {
 	l := latest.New()
 	l.Put("hx-sy01-aaaaaa", icmpResults(12.3), now)
 
-	disabled := probe("hx-sy01-aaaaaa")
+	disabled := probeSeen("hx-sy01-aaaaaa", now)
 	disabled.Enabled = false
 	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{disabled}}, now)
 
@@ -226,7 +236,7 @@ func TestCollectICMPTotalLossOmitsRTT(t *testing.T) {
 		},
 	}, now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	want := `
 # HELP campus_probe_icmp_success Whether the ICMP probe succeeded.
@@ -258,7 +268,7 @@ func TestCollectNullJitterOmitsJitterOnly(t *testing.T) {
 		},
 	}, now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	if n := testutil.CollectAndCount(reg, NameICMPJitter); n != 0 {
 		t.Errorf("%s: %d series with null jitter, want 0", NameICMPJitter, n)
@@ -279,7 +289,7 @@ func TestCollectHTTPFailureWithResponseKeepsStatusAndDuration(t *testing.T) {
 		},
 	}, now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	want := `
 # HELP campus_probe_http_success Whether the HTTP probe succeeded.
@@ -307,7 +317,7 @@ func TestCollectHTTPNoResponseOmitsStatusAndDuration(t *testing.T) {
 		},
 	}, now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	want := `
 # HELP campus_probe_http_success Whether the HTTP probe succeeded.
@@ -333,7 +343,7 @@ func TestCollectDNSFailureOmitsDuration(t *testing.T) {
 		},
 	}, now)
 
-	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probe("hx-sy01-aaaaaa")}}, now)
+	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{probeSeen("hx-sy01-aaaaaa", now)}}, now)
 
 	want := `
 # HELP campus_probe_dns_success Whether the DNS probe succeeded.
@@ -356,7 +366,7 @@ func TestCollectRegisteredAndOnlineProbeCounts(t *testing.T) {
 	disabled := probe("c")
 	disabled.Enabled = false
 	reg := newTestCollector(t, l, &fakeProbes{probes: []store.Probe{
-		probe("a"), probe("b"), disabled,
+		probeSeen("a", now), probe("b"), disabled,
 	}}, now)
 
 	want := `

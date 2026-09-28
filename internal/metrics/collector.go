@@ -136,24 +136,34 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 		}
 
 		ident := identityLabels(p)
-		entry, ok := c.latest.Get(p.ProbeID)
-		if !ok {
+
+		// Online-ness is judged from the persisted last_seen_at rather than from
+		// the in-memory latest store. The store starts empty on every restart, so
+		// judging by it would report the whole fleet offline for one push
+		// interval after a deploy — the same rule internal/admin and internal/portal
+		// apply, which is what keeps the three from disagreeing.
+		//
+		// The measurements are still read from memory: they are the payload of the
+		// current cycle, and they are briefly absent after a restart while online
+		// is already correct.
+		if p.LastSeenAt.IsZero() {
 			// Registered but never pushed: report offline, and omit last_seen
 			// rather than emitting a bogus 1970 timestamp.
 			ch <- prometheus.MustNewConstMetric(c.online, prometheus.GaugeValue, 0, ident...)
 			continue
 		}
+		ch <- prometheus.MustNewConstMetric(c.lastSeen, prometheus.GaugeValue,
+			float64(p.LastSeenAt.Unix()), ident...)
 
-		isOnline := now.Sub(entry.ServerReceivedAt) <= c.threshold
-		if isOnline {
+		if now.Sub(p.LastSeenAt) <= c.threshold {
 			online++
 			ch <- prometheus.MustNewConstMetric(c.online, prometheus.GaugeValue, 1, ident...)
-			c.emitMeasurements(ch, entry.Results, ident)
+			if entry, ok := c.latest.Get(p.ProbeID); ok {
+				c.emitMeasurements(ch, entry.Results, ident)
+			}
 		} else {
 			ch <- prometheus.MustNewConstMetric(c.online, prometheus.GaugeValue, 0, ident...)
 		}
-		ch <- prometheus.MustNewConstMetric(c.lastSeen, prometheus.GaugeValue,
-			float64(entry.ServerReceivedAt.Unix()), ident...)
 	}
 
 	ch <- prometheus.MustNewConstMetric(c.registeredProbes, prometheus.GaugeValue, registered)
