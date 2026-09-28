@@ -21,6 +21,7 @@ import (
 	"github.com/tano/cqu-netprobe-gateway/internal/latest"
 	"github.com/tano/cqu-netprobe-gateway/internal/metrics"
 	"github.com/tano/cqu-netprobe-gateway/internal/portal"
+	"github.com/tano/cqu-netprobe-gateway/internal/retire"
 	"github.com/tano/cqu-netprobe-gateway/internal/store"
 	"github.com/tano/cqu-netprobe-gateway/internal/webui"
 )
@@ -44,7 +45,11 @@ type Handler struct {
 	Admin  *admin.Server
 	Portal *portal.Server
 	Latest *latest.Store
-	Self   *metrics.Self
+	// Limiter is exported because the retire sweep has to drop a deleted probe's
+	// rate-limit bucket, exactly as the admin delete handler does. It is the same
+	// instance the push API throttles with.
+	Limiter *api.Limiter
+	Self    *metrics.Self
 }
 
 // buildHandler assembles the push API and admin UI into one mux.
@@ -68,6 +73,10 @@ func buildHandler(cfg *config.Config, st *store.Store, reg prometheus.Registerer
 		Store:   st,
 		Config:  cfg,
 		Limiter: portal.NewRegisterLimiter(cfg.RegisterLimit, cfg.RegisterLimitBurst),
+		// The public probe list shows who is up right now, so it needs the same
+		// latest store and threshold the admin list and the collector use.
+		Latest:          latestStore,
+		OnlineThreshold: cfg.OnlineThreshold,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("build portal: %w", err)
@@ -98,7 +107,8 @@ func buildHandler(cfg *config.Config, st *store.Store, reg prometheus.Registerer
 	// pattern, so this does not shadow /admin/....
 	mux.Handle("/", portalSrv.Routes())
 
-	return &Handler{Push: mux, Admin: adminSrv, Portal: portalSrv, Latest: latestStore, Self: self}, nil
+	return &Handler{Push: mux, Admin: adminSrv, Portal: portalSrv, Latest: latestStore,
+		Limiter: limiter, Self: self}, nil
 }
 
 // metricsHandler builds the /metrics handler from its own registry.
@@ -192,6 +202,25 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// The sweep that deletes probes created but never reported. It reads its
+	// window from the settings table on every tick, so an administrator changing
+	// it takes effect without a restart, and a window of zero — the default —
+	// means it deletes nothing at all.
+	//
+	// sweepDone exists so the shutdown below can wait for it: closing the store
+	// while a sweep is mid-query would log a "database is closed" error that has
+	// nothing to do with anything.
+	sweepDone := make(chan struct{})
+	go func() {
+		defer close(sweepDone)
+		retire.Run(ctx, retire.Deps{
+			Store:   st,
+			Latest:  handler.Latest,
+			Limiter: handler.Limiter,
+			Logger:  logger,
+		})
+	}()
+
 	errCh := make(chan error, 2)
 	go func() {
 		logger.Info("starting push listener", "addr", cfg.ListenAddr, "version", version)
@@ -223,6 +252,14 @@ func run() error {
 	}
 	if err := metricsSrv.Shutdown(shutdownCtx); err != nil {
 		errs = append(errs, fmt.Errorf("shutdown metrics listener: %w", err))
+	}
+	// The signal that stopped the listeners also stopped the sweep; this waits
+	// for it to actually return, so the deferred store close below runs after it
+	// rather than concurrently with it. Bounded by the same timeout as the
+	// listeners: a sweep that will not stop is not worth hanging the process for.
+	select {
+	case <-sweepDone:
+	case <-shutdownCtx.Done():
 	}
 	logger.Info("stopped")
 	return errors.Join(errs...)
