@@ -207,7 +207,9 @@ func TestProbeListRendersCreatedProbe(t *testing.T) {
 	if !regexp.MustCompile(idMatch).MatchString(body) {
 		t.Errorf("probe %s not shown in the list", idMatch)
 	}
-	for _, want := range []string{"虎溪", "松园", "松园一栋", "wired"} {
+	// The network type renders as its display name, not the raw enum value that
+	// reaches the database and the Prometheus label.
+	for _, want := range []string{"虎溪", "松园", "松园一栋", "有线网"} {
 		if !regexp.MustCompile(want).MatchString(body) {
 			t.Errorf("list does not show %q", want)
 		}
@@ -460,7 +462,11 @@ func TestProbeListOnlineState(t *testing.T) {
 	seedProbeCatalog(t, h)
 	id, _ := h.createProbe(t, cookie)
 
-	h.latest.Put(id, protocol.Results{}, h.now.Add(-29*time.Second))
+	// The online rule reads the persisted last_seen_at, not the in-memory latest
+	// store, so that a restart does not blank the whole list.
+	if err := h.store.MarkProbeSeen(id, h.now.Add(-29*time.Second)); err != nil {
+		t.Fatalf("MarkProbeSeen() error = %v", err)
+	}
 	body := h.get(t, "/admin", cookie).Body.String()
 	if !strings.Contains(body, "Online") {
 		t.Error("a fresh measurement did not render as Online")
@@ -471,7 +477,9 @@ func TestProbeListOnlineState(t *testing.T) {
 		t.Error("the list page's toggle forms have no csrf field")
 	}
 
-	h.latest.Put(id, protocol.Results{}, h.now.Add(-31*time.Second))
+	if err := h.store.MarkProbeSeen(id, h.now.Add(-31*time.Second)); err != nil {
+		t.Fatalf("MarkProbeSeen() error = %v", err)
+	}
 	if body := h.get(t, "/admin", cookie).Body.String(); strings.Contains(body, "Online") {
 		t.Error("a stale measurement rendered as Online")
 	}
@@ -537,7 +545,7 @@ func TestProbeDetailRendersProbe(t *testing.T) {
 		t.Fatalf("status = %d, want 200; body = %s", rec.Code, rec.Body.String())
 	}
 	body := rec.Body.String()
-	for _, want := range []string{id, "虎溪", "松园", "松园一栋", "wired", "测试探针", "轮换 Token"} {
+	for _, want := range []string{id, "虎溪", "松园", "松园一栋", "有线网", "测试探针", "轮换 Token"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("detail page does not show %q", want)
 		}

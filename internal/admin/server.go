@@ -237,10 +237,13 @@ func (s *Server) Routes() *http.ServeMux {
 	mux.Handle("POST /admin/buildings/{code}/update", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleBuildingUpdate))))
 	mux.Handle("POST /admin/buildings/{code}/delete", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleBuildingDelete))))
 
-	// Measurement parameters dispatched to every probe.
+	// Measurement parameters dispatched to every probe, and the display names
+	// for the network types. Both live on one page, so they share a GET.
 	mux.Handle("GET /admin/settings", s.requireSession(http.HandlerFunc(s.handleMeasurementSettings)))
 	mux.Handle("POST /admin/settings", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleMeasurementSettingsSave))))
 	mux.Handle("POST /admin/settings/reset", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleMeasurementSettingsReset))))
+	mux.Handle("POST /admin/settings/network-labels", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleNetworkLabelSettingsSave))))
+	mux.Handle("POST /admin/settings/retire", s.requireSession(s.requireCSRF(http.HandlerFunc(s.handleRetireSettingsSave))))
 
 	return mux
 }

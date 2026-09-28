@@ -11,7 +11,7 @@
     <tr><th>校区</th><td>{{$p.Probe.CampusName}} <code>{{$p.Probe.CampusCode}}</code></td></tr>
     <tr><th>楼栋群</th><td>{{$p.Probe.BuildingGroupName}} <code>{{$p.Probe.BuildingGroupCode}}</code></td></tr>
     <tr><th>楼栋</th><td>{{$p.Probe.BuildingName}} <code>{{$p.Probe.BuildingCode}}</code></td></tr>
-    <tr><th>网络类型</th><td>{{$p.Probe.NetworkType}}</td></tr>
+    <tr><th>网络类型</th><td>{{$p.NetworkLabel}}</td></tr>
     <tr><th>备注</th><td>{{if $p.Probe.Description}}{{$p.Probe.Description}}{{else}}<span class="muted">—</span>{{end}}</td></tr>
     <tr><th>Last Seen</th><td>{{if $p.LastSeen}}{{formatTime $p.LastSeen}}{{else}}<span class="muted">从未上报</span>{{end}}</td></tr>
     <tr><th>创建方式</th><td>{{if eq $p.Probe.CreatedVia "public"}}公开自助注册{{else}}管理员创建{{end}}</td></tr>

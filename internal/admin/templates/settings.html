@@ -70,4 +70,46 @@
     <button type="submit" class="danger">恢复默认值</button>
   </form>
 </div>
+
+<div class="card">
+  <h2>网络类型显示名</h2>
+  <p class="muted">
+    只影响页面上的显示。<strong>写入数据库和 Prometheus Label 的值始终是
+    <code>wired</code> / <code>wireless</code></strong>，改这里不会产生新的时序。
+  </p>
+  {{$lf := .Pages.labelForm}}
+  <form method="post" action="/admin/settings/network-labels">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>有线（<code>wired</code>）的显示名
+      <input type="text" name="wired_label" value="{{$lf.Wired}}" maxlength="32" required>
+    </label>
+    <label>无线（<code>wireless</code>）的显示名
+      <input type="text" name="wireless_label" value="{{$lf.Wireless}}" maxlength="32" required>
+    </label>
+    <button type="submit">保存</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>未上线探针自动删除</h2>
+  <p class="muted">
+    创建后<strong>从未成功上报过</strong>的探针，超过这个期限会被自动删除。
+    填 <code>0</code> 表示关闭——<strong>这是默认值</strong>，不设就永远不会删。
+    最少 {{.Pages.minRetireHours}} 小时。
+  </p>
+  <p class="notice">
+    删除会连同 Token 一起删除，<strong>且无法恢复</strong>：Token 只存哈希，
+    删掉之后那台设备只能重新注册。<br>
+    <strong>已被禁用的探针同样会被删除</strong>——「先批量建好、稍后再启用」的部署方式，
+    期限必须设得比整个部署周期更长。
+  </p>
+  {{$rf := .Pages.retireForm}}
+  <form method="post" action="/admin/settings/retire">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>期限（小时；0 = 关闭）
+      <input type="number" name="retire_hours" min="0" value="{{$rf.Hours}}" required>
+    </label>
+    <button type="submit">保存</button>
+  </form>
+</div>
 {{end}}

@@ -53,19 +53,24 @@ type probeRow struct {
 	Probe    store.Probe
 	Online   bool
 	LastSeen time.Time
+	// NetworkLabel is the configured display name for Probe.NetworkType. It is
+	// resolved here rather than in the template so the fallback to the raw enum
+	// value lives in one place.
+	NetworkLabel string
 }
 
 // onlineState mirrors the metrics collector's rule so the UI and /metrics never
 // disagree about whether a probe is online.
+//
+// It reads the persisted last_seen_at, not the in-memory latest store. The store
+// starts empty on every restart, so judging by it would report the whole fleet
+// offline for one push interval — which is precisely the thing persisting the
+// column exists to avoid.
 func (s *Server) onlineState(p store.Probe, now time.Time) (bool, time.Time) {
-	if !p.Enabled {
+	if !p.Enabled || p.LastSeenAt.IsZero() {
 		return false, time.Time{}
 	}
-	entry, ok := s.latest.Get(p.ProbeID)
-	if !ok {
-		return false, time.Time{}
-	}
-	return now.Sub(entry.ServerReceivedAt) <= s.onlineThreshold, entry.ServerReceivedAt
+	return now.Sub(p.LastSeenAt) <= s.onlineThreshold, p.LastSeenAt
 }
 
 // probeFilters are the accepted values of the ?filter= query parameter.
@@ -88,20 +93,40 @@ func (s *Server) handleProbeList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := s.now()
+	labels := s.networkTypeLabels()
 	rows := make([]probeRow, 0, len(probes))
 	for _, p := range probes {
 		online, lastSeen := s.onlineState(p, now)
-		row := probeRow{Probe: p, Online: online, LastSeen: lastSeen}
+		label, ok := labels[p.NetworkType]
+		if !ok {
+			// A value the map does not know still renders as itself rather than
+			// as an empty cell.
+			label = p.NetworkType
+		}
+		row := probeRow{Probe: p, Online: online, LastSeen: lastSeen, NetworkLabel: label}
 		if !matchesProbeFilter(filter, row) {
 			continue
 		}
 		rows = append(rows, row)
 	}
 
+	// Pagination comes after the filter, so the page count reflects what the
+	// operator is actually looking at rather than the whole table.
+	perPage := webui.PerPageFromQuery(r.URL.Query().Get("per_page"))
+	pg := webui.NewPagination(len(rows), perPage, webui.PageFromQuery(r.URL.Query().Get("page")))
+	lo, hi := pg.Bounds()
+
 	webui.Render(w, http.StatusOK, s.templates, "probes.html", webui.PageData{
 		Title: "Probes", Username: sess.username, CSRF: sess.csrf,
-		Pages: map[string]any{"probes": rows, "now": now, "filter": filter,
-			"counts": countProbeFilters(probes, s, now)},
+		Pages: map[string]any{"probes": rows[lo:hi], "now": now, "filter": filter,
+			"counts": countProbeFilters(probes, s, now), "perPage": perPage,
+			"perPageOptions": webui.PerPageOptions,
+			// The pager's own links must carry the filter and the chosen size,
+			// or turning a page would drop one of them.
+			"pager": webui.Pager{
+				Pagination: pg,
+				Query:      "/admin?filter=" + filter + "&per_page=" + itoa(perPage) + "&",
+			}},
 	})
 }
 
@@ -210,7 +235,8 @@ func (s *Server) renderProbeNew(w http.ResponseWriter, sess *session, form probe
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	pages := map[string]any{"campuses": campuses, "empty": len(campuses) == 0, "form": form.view()}
+	pages := map[string]any{"campuses": campuses, "empty": len(campuses) == 0, "form": form.view(),
+		"networkLabels": s.networkTypeLabels()}
 	selected := form.campusCode
 	if selected == "" && len(campuses) > 0 {
 		selected = campuses[0].Code
@@ -327,7 +353,8 @@ func (s *Server) handleProbeDetail(w http.ResponseWriter, r *http.Request) {
 	online, lastSeen := s.onlineState(*probe, s.now())
 	webui.Render(w, http.StatusOK, s.templates, "probe_detail.html", webui.PageData{
 		Title: id, Username: sess.username, CSRF: sess.csrf,
-		Pages: map[string]any{"probe": probeRow{Probe: *probe, Online: online, LastSeen: lastSeen}},
+		Pages: map[string]any{"probe": probeRow{Probe: *probe, Online: online, LastSeen: lastSeen,
+			NetworkLabel: s.networkTypeLabel(probe.NetworkType)}},
 	})
 }
 

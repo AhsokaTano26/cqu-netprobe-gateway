@@ -3,12 +3,16 @@
   <h1>Probes</h1>
   <p><a href="/admin/probes/new"><button type="button">新建 Probe</button></a></p>
   {{$now := .Pages.now}}
+  {{$f := .Pages.filter}}
+  {{$pp := .Pages.perPage}}
+  {{/* The filter links carry per_page so switching tabs does not silently
+       resize the page. They deliberately omit page=, which lands on page one —
+       the counts are for the whole table, not for the page being left. */}}
   <p class="filters">
-    {{$f := .Pages.filter}}
-    <a href="/admin?filter=all"      class="{{if eq $f "all"}}active{{end}}">全部 {{index .Pages.counts "all"}}</a>
-    <a href="/admin?filter=online"   class="{{if eq $f "online"}}active{{end}}">在线 {{index .Pages.counts "online"}}</a>
-    <a href="/admin?filter=offline"  class="{{if eq $f "offline"}}active{{end}}">离线 {{index .Pages.counts "offline"}}</a>
-    <a href="/admin?filter=disabled" class="{{if eq $f "disabled"}}active{{end}}">已禁用 {{index .Pages.counts "disabled"}}</a>
+    <a href="/admin?filter=all&per_page={{$pp}}"      class="{{if eq $f "all"}}active{{end}}">全部 {{index .Pages.counts "all"}}</a>
+    <a href="/admin?filter=online&per_page={{$pp}}"   class="{{if eq $f "online"}}active{{end}}">在线 {{index .Pages.counts "online"}}</a>
+    <a href="/admin?filter=offline&per_page={{$pp}}"  class="{{if eq $f "offline"}}active{{end}}">离线 {{index .Pages.counts "offline"}}</a>
+    <a href="/admin?filter=disabled&per_page={{$pp}}" class="{{if eq $f "disabled"}}active{{end}}">已禁用 {{index .Pages.counts "disabled"}}</a>
   </p>
   <table>
     <thead>
@@ -24,7 +28,7 @@
         <td>{{.Probe.CampusName}} <span class="muted">({{.Probe.CampusCode}})</span></td>
         <td>{{.Probe.BuildingGroupName}} <span class="muted">({{.Probe.BuildingGroupCode}})</span></td>
         <td>{{.Probe.BuildingName}} <span class="muted">({{.Probe.BuildingCode}})</span></td>
-        <td>{{.Probe.NetworkType}}</td>
+        <td>{{.NetworkLabel}}</td>
         <td>
           {{if not .Probe.Enabled}}<span class="badge disabled">Disabled</span>
           {{else if .Online}}<span class="badge online">Online</span>
@@ -51,5 +55,24 @@
     {{end}}
     </tbody>
   </table>
+
+  {{template "pager" .Pages.pager}}
+
+  {{/* GET, so the chosen size ends up in the URL and can be bookmarked or
+       carried by the pager links above. onchange fires for the native control
+       and for the drawn one, because app.js dispatches a bubbling change event
+       when its listbox picks an option. */}}
+  <form method="get" action="/admin" class="per-page">
+    <input type="hidden" name="filter" value="{{$f}}">
+    <label>每页
+      <div class="select">
+        <select name="per_page" onchange="this.form.submit()">
+          {{range .Pages.perPageOptions}}
+            <option value="{{.}}" {{if eq . $pp}}selected{{end}}>{{.}}</option>
+          {{end}}
+        </select>
+      </div>
+    </label>
+  </form>
 </div>
 {{end}}

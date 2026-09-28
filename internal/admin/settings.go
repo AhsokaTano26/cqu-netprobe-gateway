@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/tano/cqu-netprobe-gateway/internal/protocol"
+	"github.com/tano/cqu-netprobe-gateway/internal/store"
 	"github.com/tano/cqu-netprobe-gateway/internal/webui"
 )
 
@@ -166,10 +167,147 @@ func (s *Server) storedConfigIsCustom() bool {
 	return custom
 }
 
+// networkTypeLabels loads the display names, falling back to the defaults so a
+// failed settings read never takes a page down over a cosmetic string. A value
+// the map does not have renders as the raw enum value, which is still correct —
+// just less readable than the label.
+func (s *Server) networkTypeLabels() map[string]string {
+	labels, _, err := s.store.NetworkTypeLabels()
+	if err != nil {
+		s.logger.Error("failed to read network type labels", "error", err)
+		return store.DefaultNetworkTypeLabels()
+	}
+	return labels
+}
+
+// networkTypeLabel is the display name for one stored value.
+func (s *Server) networkTypeLabel(networkType string) string {
+	if label, ok := s.networkTypeLabels()[networkType]; ok {
+		return label
+	}
+	return networkType
+}
+
+// networkLabelForm is the display-name form as typed.
+type networkLabelForm struct{ Wired, Wireless string }
+
+func networkLabelFormFrom(labels map[string]string) networkLabelForm {
+	return networkLabelForm{Wired: labels["wired"], Wireless: labels["wireless"]}
+}
+
+// handleNetworkLabelSettingsSave stores the display names for the network types.
+//
+// Only the names are editable. The keys are a closed enum because network_type
+// is a Prometheus identity label, so the form offers no way to add one — see
+// store.NetworkTypes.
+func (s *Server) handleNetworkLabelSettingsSave(w http.ResponseWriter, r *http.Request) {
+	sess, _ := s.sessionFromRequest(r)
+	form := networkLabelForm{
+		Wired:    strings.TrimSpace(r.PostFormValue("wired_label")),
+		Wireless: strings.TrimSpace(r.PostFormValue("wireless_label")),
+	}
+	labels := map[string]string{"wired": form.Wired, "wireless": form.Wireless}
+
+	var msg string
+	if err := store.ValidateNetworkTypeLabels(labels); err != nil {
+		msg = err.Error()
+	} else if err := s.store.SetNetworkTypeLabels(labels); err != nil {
+		s.logger.Error("failed to save network type labels", "error", err)
+		msg = "保存失败：" + err.Error()
+	}
+	if msg != "" {
+		s.renderSettings(w, sess, http.StatusBadRequest, msg, measurementForm{}, false,
+			settingsForms{labels: &form})
+		return
+	}
+
+	s.logger.Info("network type labels updated", "admin", sess.username,
+		"wired", form.Wired, "wireless", form.Wireless)
+	http.Redirect(w, r, "/admin/settings", http.StatusSeeOther)
+}
+
+// retireForm is the never-reported sweep's window, as typed.
+type retireForm struct{ Hours string }
+
+// settingsForms carries the values a rejected submission has to hand back the
+// way they were written. A nil field means "show the stored value" — which is
+// what every successful render wants, since a save that touches one card must
+// not discard what is half-typed in another.
+type settingsForms struct {
+	labels *networkLabelForm
+	retire *retireForm
+}
+
+// handleRetireSettingsSave stores how long a probe may sit without ever having
+// reported. Zero turns the sweep off, which is where every deployment starts.
+func (s *Server) handleRetireSettingsSave(w http.ResponseWriter, r *http.Request) {
+	sess, _ := s.sessionFromRequest(r)
+	form := retireForm{Hours: strings.TrimSpace(r.PostFormValue("retire_hours"))}
+
+	hours, err := strconv.Atoi(form.Hours)
+	if err != nil {
+		err = fmt.Errorf("自动删除期限必须是整数小时数")
+	}
+
+	var msg string
+	switch {
+	case err != nil:
+		msg = err.Error()
+	case hours != 0 && hours < store.MinProbeRetireTTLHours:
+		msg = fmt.Sprintf("自动删除期限不能短于 %d 小时；填 0 表示关闭自动删除。", store.MinProbeRetireTTLHours)
+	default:
+		if err := s.store.SetProbeRetireTTLHours(hours); err != nil {
+			s.logger.Error("failed to save the retire window", "error", err)
+			msg = "保存失败：" + err.Error()
+		}
+	}
+	if msg != "" {
+		s.renderSettings(w, sess, http.StatusBadRequest, msg, measurementForm{}, false,
+			settingsForms{retire: &form})
+		return
+	}
+
+	s.logger.Info("probe retire window updated", "admin", sess.username, "hours", hours)
+	http.Redirect(w, r, "/admin/settings", http.StatusSeeOther)
+}
+
 func (s *Server) renderMeasurementSettings(w http.ResponseWriter, sess *session,
 	status int, errMsg string, form measurementForm, custom bool) {
+	s.renderSettings(w, sess, status, errMsg, form, custom, settingsForms{})
+}
+
+// renderSettings draws every settings card.
+func (s *Server) renderSettings(w http.ResponseWriter, sess *session, status int, errMsg string,
+	form measurementForm, custom bool, forms settingsForms) {
+	if forms.labels == nil {
+		stored, _, err := s.store.NetworkTypeLabels()
+		if err != nil {
+			// A cosmetic string is not worth failing the page over; the raw enum
+			// value is still rendered where a label is missing.
+			s.logger.Error("failed to read network type labels", "error", err)
+			stored = store.DefaultNetworkTypeLabels()
+		}
+		f := networkLabelFormFrom(stored)
+		forms.labels = &f
+	}
+	if forms.retire == nil {
+		hours, err := s.store.ProbeRetireTTLHours()
+		if err != nil {
+			// Showing zero would claim the sweep is off when it may not be, so
+			// the field is left blank and the card says the value is unknown.
+			s.logger.Error("failed to read the retire window", "error", err)
+			forms.retire = &retireForm{Hours: ""}
+		} else {
+			forms.retire = &retireForm{Hours: strconv.Itoa(hours)}
+		}
+	}
+
 	webui.Render(w, status, s.templates, "settings.html", webui.PageData{
-		Title: "测量参数", Username: sess.username, CSRF: sess.csrf, Error: errMsg,
-		Pages: map[string]any{"form": form, "custom": custom},
+		Title: "设置", Username: sess.username, CSRF: sess.csrf, Error: errMsg,
+		Pages: map[string]any{
+			"form": form, "custom": custom,
+			"labelForm": *forms.labels, "retireForm": *forms.retire,
+			"minRetireHours": store.MinProbeRetireTTLHours,
+		},
 	})
 }

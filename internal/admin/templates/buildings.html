@@ -52,7 +52,7 @@
               </label>
               <label>楼栋群代号（进 Label）
                 <input type="text" name="building_group_code" value="{{.Building.BuildingGroupCode}}"
-                       list="group-codes" required size="8">
+                       list="group-codes" data-autofill="building_group_name" required size="8">
               </label>
               <label>楼栋群显示名
                 <input type="text" name="building_group_name" value="{{.Building.BuildingGroupName}}"
@@ -106,7 +106,7 @@
       <input type="text" name="name" placeholder="松园一栋" required>
     </label>
     <label>楼栋群代号（进 Label；从已有值中选，或新建）
-      <input type="text" name="building_group_code" list="group-codes" placeholder="sy" required>
+      <input type="text" name="building_group_code" list="group-codes" data-autofill="building_group_name" placeholder="sy" required>
     </label>
     <label>楼栋群显示名
       <input type="text" name="building_group_name" list="group-names" placeholder="松园" required>
@@ -133,7 +133,7 @@
       </div>
     </label>
     <label>统一楼栋群代号（可留空，但那样每行必须自己写全 4 个字段）
-      <input type="text" name="building_group_code" list="group-codes" placeholder="sy">
+      <input type="text" name="building_group_code" list="group-codes" data-autofill="building_group_name" placeholder="sy">
     </label>
     <label>统一楼栋群显示名
       <input type="text" name="building_group_name" list="group-names" placeholder="松园">

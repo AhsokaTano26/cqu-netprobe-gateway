@@ -34,9 +34,11 @@
     <h2>网络类型</h2>
     <label>类型
       <div class="select">
+        {{/* The values are the closed enum that reaches the database and the
+             Prometheus label; only the option text is configurable. */}}
         <select name="network_type" required>
-          <option value="wired">wired</option>
-          <option value="wireless">wireless</option>
+          <option value="wired">{{index .Pages.networkLabels "wired"}}</option>
+          <option value="wireless">{{index .Pages.networkLabels "wireless"}}</option>
         </select>
       </div>
     </label>
